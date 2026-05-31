@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java MCQ Test - 40 Questions</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #e2e8f0; min-height: 100vh; padding: 20px; }
+   .container { max-width: 800px; margin: 0 auto; }
+   .header { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+   .header h1 { font-size: 24px; color: #38bdf8; margin-bottom: 15px; text-align: center; }
+   .stats { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+   .timer { background: #334155; padding: 8px 16px; border-radius: 20px; font-weight: 600; }
+   .timer.warning { background: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+   .progress-container { flex: 1; min-width: 200px; }
+   .progress-bar { width: 100%; height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
+   .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #0ea5e9); width: 0%; transition: width 0.3s; }
+   .progress-text { text-align: center; margin-top: 5px; font-size: 14px; color: #94a3b8; }
+   .quiz-box { background: #1e293b; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+   .question { font-size: 18px; margin-bottom: 20px; line-height: 1.6; color: #f1f5f9; }
+   .question pre { background: #0f172a; padding: 12px; border-radius: 6px; margin: 10px 0; overflow-x: auto; border-left: 3px solid #38bdf8; }
+   .options { display: flex; flex-direction: column; gap: 12px; }
+   .option { background: #334155; padding: 15px; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+   .option:hover { background: #475569; transform: translateX(5px); }
+   .option.selected { border-color: #38bdf8; background: #1e40af; }
+   .option.correct { border-color: #22c55e; background: #14532d; }
+   .option.wrong { border-color: #ef4444; background: #7f1d1d; }
+   .option.disabled { cursor: not-allowed; opacity: 0.7; }
+   .controls { display: flex; justify-content: space-between; margin-top: 25px; }
+    button { background: #0ea5e9; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    button:hover:not(:disabled) { background: #0284c7; transform: translateY(-2px); }
+    button:disabled { background: #475569; cursor: not-allowed; opacity: 0.5; }
+   .result-box { background: #1e293b; padding: 30px; border-radius: 12px; text-align: center; display: none; }
+   .result-box h2 { color: #38bdf8; margin-bottom: 20px; font-size: 28px; }
+   .score-circle { width: 150px; height: 150px; border-radius: 50%; margin: 20px auto; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; background: conic-gradient(#22c55e 0deg, #22c55e var(--deg), #334155 var(--deg)); }
+   .score-text { margin: 20px 0; font-size: 18px; }
+   .grade { font-size: 24px; font-weight: bold; margin: 10px 0; }
+   .grade.pass { color: #22c55e; }
+   .grade.fail { color: #ef4444; }
+   .review { text-align: left; margin-top: 30px; max-height: 400px; overflow-y: auto; }
+   .review-item { background: #334155; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ef4444; }
+   .review-item.correct { border-left-color: #22c55e; }
+   .review-q { font-weight: 600; margin-bottom: 8px; }
+   .review-a { font-size: 14px; color: #94a3b8; }
+   .review-a span { font-weight: 600; }
+   .review-a.user-ans { color: #ef4444; }
+   .review-a.correct-ans { color: #22c55e; }
+   .restart { margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Java MCQ Test - RGPV 1st Sem</h1>
+        <div class="stats">
+            <div class="timer" id="timer">Time: 20:00</div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div class="progress-text" id="progressText">Question 1 of 40</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-box" id="quizBox">
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <div class="controls">
+            <button id="prevBtn" onclick="prevQ()" disabled>Previous</button>
+            <button id="nextBtn" onclick="nextQ()">Next</button>
+        </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+        <h2>Test Completed!</h2>
+        <div class="score-circle" id="scoreCircle">0%</div>
+        <div class="score-text" id="scoreText"></div>
+        <div class="grade" id="grade"></div>
+        <div class="review" id="review"></div>
+        <button class="restart" onclick="restartQuiz()">Restart Test</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {q: "What is required to run a Java program?", options: ["JDK", "JRE", "JVM", "Both B and C"], ans: 3},
+    {q: "Which command converts `.java` file to `.class` file?", options: ["java", "jvm", "javac", "jre"], ans: 2},
+    {q: "Who executes the bytecode?", options: ["CPU", "JVM", "Compiler", "Operating System"], ans: 1},
+    {q: "Which method is the entry point of any Java program?", options: ["start()", "run()", "main()", "init()"], ans: 2},
+    {q: "In `public static void main(String[] args)`, what is `String[] args`?", options: ["Return type", "Command line arguments array", "Class name", "Error"], ans: 1},
+    {q: "What is extra in JDK compared to JRE?", options: ["JVM", "Development tools like javac", "Class Library", "Operating System"], ans: 1},
+    {q: "Is Java case sensitive? Are `int A;` and `int a;` different?", options: ["No", "Yes, they are different", "Only in class", "Only in method"], ans: 1},
+    {q: "Which is the correct way to write a comment?", options: ["// comment", "/* comment */", "Both A and B", "# comment"], ans: 2},
+    {q: "What is used to end a statement in Java?", options: [".", ":", ";", ","], ans: 2},
+    {q: "What does `System.out.println` do?", options: ["Takes input", "Prints output and moves to new line", "Shows error", "Creates file"], ans: 1},
+    {q: "What is the default value of `int` for class variables?", options: ["Garbage", "0", "null", "1"], ans: 1},
+    {q: "Will `int a = 2.5;` compile?", options: ["Yes, a becomes 2", "No, compile error", "a becomes 3", "a becomes 0"], ans: 1},
+    {q: "Will `char ch = 'AB';` compile?", options: ["Yes", "No, char stores only 1 character", "It becomes String", "A will be stored"], ans: 1},
+    {q: "Is `boolean flag = 1;` correct?", options: ["Yes", "No, only true/false allowed", "1 means true", "Warning only"], ans: 1},
+    {q: "Will `byte b = 130;` compile?", options: ["Yes", "No, range is -128 to 127", "b becomes 127", "b becomes -126"], ans: 1},
+    {q: "How many bytes does `short` take?", options: ["1", "2", "4", "8"], ans: 1},
+    {q: "Will `double d = 5;` compile?", options: ["No", "Yes, d becomes 5.0", "Error", "d remains 5"], ans: 1},
+    {q: "What is the data type of literal `100L`?", options: ["int", "long", "byte", "short"], ans: 1},
+    {q: "What is `17 % 5`?", options: ["3", "2", "3.4", "5"], ans: 1},
+    {q: "What is `4 % 10`?", options: ["0", "4", "2", "10"], ans: 1},
+    {q: "What is `10 / 3` in int?", options: ["3.33", "3", "4", "1"], ans: 1},
+    {q: "What is the data type of `10.0 / 3`?", options: ["int", "double", "float", "long"], ans: 1},
+    {q: "`int a = 5; a += 3;` Now a =?", options: ["5", "3", "8", "53"], ans: 2},
+    {q: "`int a = 10; a %= 3;` Now a =?", options: ["3", "1", "10", "0"], ans: 1},
+    {q: "What is the result of `5 == 5`?", options: ["5", "true", "false", "1"], ans: 1},
+    {q: "What is the result of `5!= 3`?", options: ["true", "false", "Error", "5"], ans: 0},
+    {q: "`true && false` =?", options: ["true", "false", "0", "1"], ans: 1},
+    {q: "`false || true` =?", options: ["true", "false", "Error", "0"], ans: 0},
+    {q: "`!false` =?", options: ["true", "false", "0", "Error"], ans: 0},
+    {q: "`6 > 2 && 3 < 1` =?", options: ["true", "false", "6", "1"], ans: 1},
+    {q: "`int a = 5; System.out.println(a++);` What prints?", options: ["5", "6", "4", "Error"], ans: 0},
+    {q: "`int a = 5; System.out.println(++a);` What prints?", options: ["5", "6", "4", "Error"], ans: 1},
+    {q: "`9 + 2 * 3` =? Follow BODMAS", options: ["33", "15", "17", "11"], ans: 1},
+    {q: "`(9 + 2) * 3` =?", options: ["15", "33", "17", "11"], ans: 1},
+    {q: "`20 % 2 == 0` means?", options: ["20 is odd", "20 is even", "Error", "0"], ans: 1},
+    {q: "What is the output?\n<pre>int a = 10, b = 3;\nSystem.out.println(a % b);</pre>", options: ["3", "1", "3.33", "0"], ans: 1},
+    {q: "Output?\n<pre>int x = 5;\nx = x + 1;\nSystem.out.println(x);</pre>", options: ["5", "6", "51", "Error"], ans: 1},
+    {q: "What is the use of Curly Braces { }?", options: ["To create arrays", "To create a block/group of code", "For comments", "For maths"], ans: 1},
+    {q: "Will this compile?\n<pre>if(5 > 3)\n System.out.println(\"Yes\");</pre>", options: ["No, { } missing", "Yes, { } optional for single line", "Error", "Warning"], ans: 1},
+    {q: "What will print?\n<pre>int a = 7;\nif(a % 2 == 0)\n System.out.println(\"Even\");\nelse\n System.out.println(\"Odd\");</pre>", options: ["Even", "Odd", "Error", "7"], ans: 1}
+];
+
+let currentQ = 0;
+let userAnswers = Array(40).fill(null);
+let timeLeft = 1200; // 20 minutes
+let timerInterval;
+let submitted = false;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+            submitQuiz();
+            return;
+        }
+        timeLeft--;
+        let min = Math.floor(timeLeft / 60);
+        let sec = timeLeft % 60;
+        document.getElementById('timer').textContent = `Time: ${min}:${sec.toString().padStart(2, '0')}`;
+        if (timeLeft <= 60) document.getElementById('timer').classList.add('warning');
+    }, 1000);
+}
+
+function loadQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('question').innerHTML = `Q${currentQ + 1}. ${q.q}`;
+
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        if (userAnswers[currentQ] === idx) div.classList.add('selected');
+        div.textContent = opt;
+        div.onclick = () => selectOption(idx);
+        optionsDiv.appendChild(div);
+    });
+
+    document.getElementById('progress').style.width = `${((currentQ + 1) / 40) * 100}%`;
+    document.getElementById('progressText').textContent = `Question ${currentQ + 1} of 40`;
+    document.getElementById('prevBtn').disabled = currentQ === 0;
+    document.getElementById('nextBtn').textContent = currentQ === 39? 'Submit' : 'Next';
+}
+
+function selectOption(idx) {
+    if (submitted) return;
+    userAnswers[currentQ] = idx;
+    loadQuestion();
+}
+
+function nextQ() {
+    if (currentQ === 39) {
+        submitQuiz();
+    } else {
+        currentQ++;
+        loadQuestion();
+    }
+}
+
+function prevQ() {
+    if (currentQ > 0) {
+        currentQ--;
+        loadQuestion();
+    }
+}
+
+function submitQuiz() {
+    if (submitted) return;
+    submitted = true;
+    clearInterval(timerInterval);
+
+    let score = 0;
+    userAnswers.forEach((ans, idx) => {
+        if (ans === questions[idx].ans) score++;
+    });
+
+    const percent = Math.round((score / 40) * 100);
+
+    document.getElementById('quizBox').style.display = 'none';
+    document.getElementById('resultBox').style.display = 'block';
+
+    const circle = document.getElementById('scoreCircle');
+    circle.style.setProperty('--deg', `${percent * 3.6}deg`);
+    circle.textContent = `${percent}%`;
+
+    document.getElementById('scoreText').textContent = `You scored ${score} out of 40`;
+    const gradeEl = document.getElementById('grade');
+    if (percent >= 60) {
+        gradeEl.textContent = 'PASS 🎉';
+        gradeEl.className = 'grade pass';
+    } else {
+        gradeEl.textContent = 'FAIL - Practice More 💪';
+        gradeEl.className = 'grade fail';
+    }
+
+    let reviewHTML = '<h3 style="margin-bottom:15px;color:#38bdf8;">Review Wrong Answers:</h3>';
+    let wrongCount = 0;
+    userAnswers.forEach((ans, idx) => {
+        if (ans!== questions[idx].ans) {
+            wrongCount++;
+            const q = questions[idx];
+            reviewHTML += `
+                <div class="review-item">
+                    <div class="review-q">Q${idx + 1}. ${q.q}</div>
+                    <div class="review-a">
+                        Your Answer: <span class="user-ans">${ans!== null? q.options[ans] : 'Not Answered'}</span><br>
+                        Correct Answer: <span class="correct-ans">${q.options[q.ans]}</span>
+                    </div>
+                </div>`;
+        }
+    });
+    if (wrongCount === 0) reviewHTML += '<p style="color:#22c55e;text-align:center;">Perfect! All answers correct 🏆</p>';
+    document.getElementById('review').innerHTML = reviewHTML;
+}
+
+function restartQuiz() {
+    currentQ = 0;
+    userAnswers = Array(40).fill(null);
+    timeLeft = 1200;
+    submitted = false;
+    document.getElementById('timer').classList.remove('warning');
+    document.getElementById('quizBox').style.display = 'block';
+    document.getElementById('resultBox').style.display = 'none';
+    loadQuestion();
+    startTimer();
+}
+
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
